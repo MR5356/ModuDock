@@ -1,0 +1,123 @@
+name: Publish ModuDock
+
+on:
+  push:
+    tags: ['desktop/v*', 'v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing annotated version tag to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      notes: ${{ steps.metadata.outputs.notes }}
+      prerelease: ${{ steps.metadata.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+      - id: metadata
+        run: GITHUB_REF_NAME="$RELEASE_TAG" python3 .github/scripts/release_tag.py
+
+  bundle:
+    needs: tag
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      # tauri-action merges each target into the same draft latest.json.
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --bundles app,dmg
+          - runner: windows-2022
+            targets: x86_64-pc-windows-msvc
+            args: --target x86_64-pc-windows-msvc --bundles nsis
+          - runner: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+            args: --target x86_64-unknown-linux-gnu --bundles appimage
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
+      - name: Set the packaged host version from the tag
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path = 'src-tauri/tauri.conf.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          config.version = process.env.RELEASE_VERSION;
+          fs.writeFileSync(path, JSON.stringify(config, null, 2));
+          JS
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: ModuDock v${{ needs.tag.outputs.version }}
+          releaseBody: ${{ needs.tag.outputs.notes }}
+          releaseDraft: true
+          prerelease: ${{ needs.tag.outputs.prerelease }}
+          uploadUpdaterJson: true
+          args: ${{ matrix.args }}
+
+  publish:
+    needs: [tag, bundle]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_VERSION: ${{ needs.tag.outputs.version }}
+      RELEASE_NOTES: ${{ needs.tag.outputs.notes }}
+    steps:
+      - name: Verify the signed update manifest and publish the draft
+        run: |
+          gh release download "$RELEASE_TAG" --pattern latest.json
+          jq -e --arg version "$RELEASE_VERSION" '
+            .version == $version and
+            (.platforms as $p | all("darwin-aarch64", "darwin-x86_64", "windows-x86_64", "linux-x86_64";
+              ($p[.].signature | type == "string" and length > 0) and
+              ($p[.].url | startswith("https://"))))
+          ' latest.json
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+          printf '%s\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.md"
+          gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --draft=false

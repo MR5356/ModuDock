@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModuDock installable package v1",
+  "allOf": [
+    {
+      "$ref": "plugin-manifest.v1.schema.json"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "target",
+    "entry"
+  ],
+  "properties": {
+    "version": {
+      "$ref": "#/$defs/semver"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^(macos|linux|windows)-[a-z0-9_]+$"
+    },
+    "entry": {
+      "$ref": "#/$defs/path"
+    },
+    "icon": {
+      "$ref": "#/$defs/path"
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^payload/(?!\\.{1,2}(?:/|$))(?!.*?/\\.{1,2}(?:/|$))[^/:\\\\\\u0000]+(?:/[^/:\\\\\\u0000]+)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?$"
+    }
+  }
+}

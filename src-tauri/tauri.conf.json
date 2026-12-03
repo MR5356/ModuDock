@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ModuDock",
+  "identifier": "cn.ac.docker.modudock",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "main-titlebar",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:window:allow-start-dragging",
+            "core:window:allow-internal-toggle-maximize",
+            {
+              "identifier": "opener:allow-open-url",
+              "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE4NDFDNzAyMDk1MDcyMjIKUldRaWNsQUpBc2RCR0ZWckREU05UTzg3VmhHenIyYVlwZThLYTY0Z3I2U3AxejlkQUdRbHN6eXoK",
+      "requireSignedVersion": true
+    }
+  }
+}

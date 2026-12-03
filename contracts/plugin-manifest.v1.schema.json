@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModuDock plugin manifest v1",
+  "type": "object",
+  "required": ["id", "name", "version"],
+  "properties": {
+    "schemaVersion": { "const": 1, "default": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,70}$",
+      "not": { "enum": ["constructor", "prototype"] }
+    },
+    "name": { "type": "string", "maxLength": 80, "pattern": "\\S" },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z._-]+)?(?:\\+[0-9A-Za-z._-]+)?$"
+    },
+    "description": { "type": "string" },
+    "categories": { "type": "array", "items": { "type": "string" } },
+    "category": {
+      "deprecated": true,
+      "oneOf": [{ "type": "string" }, { "$ref": "#/properties/categories" }]
+    }
+  },
+  "not": {
+    "required": ["category", "categories"]
+  }
+}
