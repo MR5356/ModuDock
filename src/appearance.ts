@@ -35,6 +35,17 @@ const builtin: Theme[] = [
 const themeKey = 'modudock.appearance.v1',
   glassKey = 'modudock.glass.v1',
   blurKey = 'modudock.glass.blur.v1';
+type BackgroundMode = 'wallpaper' | 'solid';
+const modeKey = 'modudock.background.mode.v1';
+const colorKey = 'modudock.background.color.v1';
+export const solidPresets = [
+  { name: '深海', value: '#233d48' },
+  { name: '石墨', value: '#33363c' },
+  { name: '松林', value: '#3b5348' },
+  { name: '暮紫', value: '#55475d' },
+  { name: '雾白', value: '#e2e6e5' },
+];
+const hexColor = /^#[0-9a-f]{6}$/i;
 function stored(key: string) {
   try {
     return localStorage.getItem(key);
@@ -92,6 +103,19 @@ function rgb(hue: number, sat: number, light: number) {
     .map((n) => Math.round(255 * (light - amplitude * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))))
     .join(',');
 }
+function palette(r: number, g: number, b: number): Palette {
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b);
+  const delta = max - min,
+    lightness = (max + min) / 2;
+  if (!delta) return { hue: 0, saturation: 0, lightness };
+  const part = max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return {
+    hue: (part * 60 + 360) % 360,
+    saturation: delta / (1 - Math.abs(2 * lightness - 1)),
+    lightness,
+  };
+}
 // Group nearby hues and give colorful midtones more weight than black shadows or white highlights.
 function sampleImage(image: HTMLImageElement) {
   const canvas = document.createElement('canvas');
@@ -106,16 +130,11 @@ function sampleImage(image: HTMLImageElement) {
   let totalLight = 0;
   for (let i = 0; i < bytes.length; i += 4) {
     const [r, g, b] = [bytes[i], bytes[i + 1], bytes[i + 2]].map((n) => n / 255);
-    const max = Math.max(r, g, b),
-      min = Math.min(r, g, b),
-      delta = max - min,
-      light = (min + max) / 2;
+    const { hue, saturation: sat, lightness: light } = palette(r, g, b);
+    const delta = Math.max(r, g, b) - Math.min(r, g, b);
     totalLight += light;
     if (delta < 0.045 || light < 0.055 || light > 0.95) continue;
-    const sat = delta / (1 - Math.abs(2 * light - 1));
-    const part = max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-    const hue = (part * 60 + 360) % 360,
-      weight = delta * (1 - Math.abs(light - 0.48)) ** 2;
+    const weight = delta * (1 - Math.abs(light - 0.48)) ** 2;
     const bin = bins[Math.floor(hue / 15)];
     bin.weight += weight;
     bin.x += Math.cos((hue * Math.PI) / 180) * weight;
@@ -167,6 +186,13 @@ async function readImage(file: File): Promise<ImageRecord> {
 export function useAppearance() {
   const [themes, setThemes] = useState(builtin);
   const [active, setActive] = useState(() => stored(themeKey) || builtin[0].id);
+  const [mode, setMode] = useState<BackgroundMode>(() =>
+    stored(modeKey) === 'solid' ? 'solid' : 'wallpaper',
+  );
+  const [color, setColor] = useState(() => {
+    const value = stored(colorKey);
+    return value && hexColor.test(value) ? value : solidPresets[0].value;
+  });
   const [glass, setGlass] = useState(() => number(glassKey, glassDefaults.glass, 15, 100));
   const [blur, setBlur] = useState(() => number(blurKey, glassDefaults.blur, 0, 24));
   const urls = useRef<string[]>([]);
@@ -193,8 +219,13 @@ export function useAppearance() {
     };
   }, []);
   const theme = themes.find((item) => item.id === active) || builtin[0];
-  const h = theme.hue,
-    s = theme.saturation < 0.06 ? 0 : Math.min(0.84, 0.31 + theme.saturation * 0.65);
+  const channels = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16) / 255);
+  const activePalette = mode === 'solid' ? palette(channels[0], channels[1], channels[2]) : theme;
+  const linear = channels.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const bright = mode === 'solid' && 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.18;
+  const h = activePalette.hue,
+    saturation = activePalette.saturation;
+  const s = saturation < 0.06 ? 0 : Math.min(0.84, 0.31 + saturation * 0.65);
   const colors = [rgb(h, s, 0.79), rgb(h, s * 0.62, 0.59), rgb(h, s * 0.48, 0.105)];
   useLayoutEffect(() => {
     const style = document.documentElement.style,
@@ -204,18 +235,31 @@ export function useAppearance() {
     style.setProperty('--on-accent', 'rgb(' + rgb(h, s * 0.5, 0.13) + ')');
     surface.setProperty('--accent-low', 'rgb(' + rgb(h, s * 0.62, 0.59) + ')');
     surface.setProperty('--glass-rgb', rgb(h, s * 0.48, 0.105));
+    document.documentElement.dataset.background = mode;
+    document.documentElement.toggleAttribute('data-bright-background', bright);
+    style.setProperty('--solid-color', color);
     style.setProperty('--wallpaper', 'url("' + theme.url + '")');
     style.setProperty('--wallpaper-position', theme.position || 'center');
     style.setProperty(
       '--wall-shade',
       String(theme.lightness > 0.57 ? 0.38 : theme.lightness > 0.42 ? 0.25 : 0.12),
     );
-  }, [theme, h, s]);
+  }, [theme, h, s, color, mode, bright]);
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--glass-density', String((100 - glass) / 100));
     document.documentElement.style.setProperty('--glass-blur', blur + 'px');
   }, [glass, blur]);
+  function chooseMode(value: BackgroundMode) {
+    setMode(value);
+    save(modeKey, value);
+  }
+  function chooseColor(value: string) {
+    if (!hexColor.test(value)) return;
+    setColor(value);
+    save(colorKey, value);
+  }
   function choose(id: string) {
+    chooseMode('wallpaper');
     setActive(id);
     save(themeKey, id);
   }
@@ -237,6 +281,10 @@ export function useAppearance() {
     themes,
     theme,
     colors,
+    mode,
+    color,
+    chooseMode,
+    chooseColor,
     glass,
     blur,
     choose,

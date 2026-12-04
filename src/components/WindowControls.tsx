@@ -2,7 +2,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 
-export function WindowControls({ resizable = true }: { resizable?: boolean }) {
+export function WindowControls({ resizable = true, draggable = false }: { resizable?: boolean; draggable?: boolean }) {
   const [maximized, setMaximized] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -36,6 +36,7 @@ export function WindowControls({ resizable = true }: { resizable?: boolean }) {
   const maximizeLabel = maximized ? '还原窗口' : '最大化';
   return (
     <div className="floating-controls window-controls glass" role="group" aria-label="窗口控制">
+      {draggable && <span className="frame-grip" title="拖动窗口" data-tauri-drag-region=""><Icon name="grip" /></span>}
       <button aria-label="最小化" title="最小化" onClick={() => act('minimize')}><Icon name="minimize" /></button>
       <button aria-label={maximizeLabel} title={maximizeLabel} disabled={!resizable} onClick={() => act('toggleMaximize')}>
         <Icon name={maximized ? 'restore' : 'maximize'} />

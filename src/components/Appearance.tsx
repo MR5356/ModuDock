@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { glassDefaults, type useAppearance } from '../appearance';
+import { glassDefaults, solidPresets, type useAppearance } from '../appearance';
 import { Button, Icon } from './Controls';
 
 export function Appearance({ settings }: { settings: ReturnType<typeof useAppearance> }) {
@@ -8,29 +8,67 @@ export function Appearance({ settings }: { settings: ReturnType<typeof useAppear
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <div className="theme-list" role="group" aria-label="选择主题">
-        {settings.themes.map((t) => (
+      <div className="background-mode" role="group" aria-label="背景类型">
+        {(['wallpaper', 'solid'] as const).map((mode) => (
           <button
-            className="theme-choice"
-            key={t.id}
-            aria-pressed={t.id === settings.theme.id}
-            onClick={() => settings.choose(t.id)}
+            key={mode}
+            aria-pressed={settings.mode === mode}
+            onClick={() => {
+              settings.chooseMode(mode);
+              setStatus('');
+            }}
           >
-            <img src={t.url} alt="" />
-            <span>{t.name}</span>
-            {t.id === settings.theme.id && <Icon name="check" />}
+            {mode === 'wallpaper' ? '壁纸' : '纯色'}
           </button>
         ))}
       </div>
+      {settings.mode === 'solid' ? (
+        <div className="solid-options" role="group" aria-label="背景颜色">
+          <div className="solid-presets">
+            {solidPresets.map(({ name, value }) => (
+              <button
+                key={value}
+                title={name}
+                aria-label={name}
+                aria-pressed={settings.color === value}
+                style={{ backgroundColor: value }}
+                onClick={() => settings.chooseColor(value)}
+              >
+                {settings.color === value && <Icon name="check" />}
+              </button>
+            ))}
+          </div>
+          <label className="custom-color">
+            自选颜色
+            <input
+              type="color"
+              aria-label="自选背景颜色"
+              value={settings.color}
+              onChange={(e) => settings.chooseColor(e.target.value)}
+            />
+          </label>
+        </div>
+      ) : (
+        <div className="theme-list" role="group" aria-label="选择主题">
+          {settings.themes.map((t) => (
+            <button
+              className="theme-choice"
+              key={t.id}
+              aria-pressed={t.id === settings.theme.id}
+              onClick={() => settings.choose(t.id)}
+            >
+              <img src={t.url} alt="" />
+              <span>{t.name}</span>
+              {t.id === settings.theme.id && <Icon name="check" />}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="option">
-        <span>从壁纸自动取色</span>
+        <span>{settings.mode === 'solid' ? '随背景配色' : '从壁纸自动取色'}</span>
         <div className="theme-colors">
           {settings.colors.map((c, i) => (
-            <i
-              key={i}
-              title={['强调色', '辅助色', '玻璃底色'][i]}
-              style={{ background: 'rgb(' + c + ')' }}
-            />
+            <i key={i} title={['强调色', '辅助色', '玻璃底色'][i]} style={{ background: 'rgb(' + c + ')' }} />
           ))}
         </div>
       </div>
@@ -82,9 +120,11 @@ export function Appearance({ settings }: { settings: ReturnType<typeof useAppear
         </div>
       ))}
       <div className="theme-import">
-        <Button className="primary" glyph="image" disabled={busy} onClick={() => input.current?.click()}>
-          导入壁纸
-        </Button>
+        {settings.mode === 'wallpaper' && (
+          <Button className="primary" glyph="image" disabled={busy} onClick={() => input.current?.click()}>
+            导入壁纸
+          </Button>
+        )}
         <Button
           className="quiet"
           disabled={settings.glass === glassDefaults.glass && settings.blur === glassDefaults.blur}

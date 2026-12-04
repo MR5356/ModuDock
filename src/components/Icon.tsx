@@ -38,6 +38,7 @@ const glyphs = {
       <circle cx="16.2" cy="9" r=".85" />
     </>
   ),
+  grip: <path d="M9 6h.1M15 6h.1M9 12h.1M15 12h.1M9 18h.1M15 18h.1" strokeWidth="3" />,
   minimize: <path d="M5 12h14" />,
   maximize: <rect x="5" y="5" width="14" height="14" rx="2" />,
   restore: <><path d="M9 6V4h11v11h-2" /><rect x="4" y="9" width="11" height="11" rx="1.5" /></>,

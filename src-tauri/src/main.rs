@@ -5,6 +5,7 @@ mod host_update;
 mod package;
 mod web_app;
 mod web_navigation;
+mod web_toolbar;
 mod window;
 mod workspace;
 
@@ -17,6 +18,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             workspace::workspace_command,
             web_navigation::web_navigation,
+            web_toolbar::move_web_toolbar,
             host_update::check_host_update,
             host_update::install_host_update,
         ])

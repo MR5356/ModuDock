@@ -49,7 +49,7 @@ const empty: Workspace = {
 };
 declare global {
   interface Window {
-    moduDockWebShell?: { name: string; mac: boolean; resizable: boolean; toolbarHeight: number };
+    moduDockWebShell?: { kind: 'nav' | 'frame'; resizable: boolean };
     moduDockHost?: { version: string; overlay: boolean };
   }
 }

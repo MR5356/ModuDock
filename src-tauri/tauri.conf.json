@@ -14,7 +14,7 @@
       "capabilities": [
         {
           "identifier": "window-controls",
-          "webviews": ["main", "web-*"],
+          "webviews": ["main", "nav-web-*", "frame-web-*"],
           "permissions": [
             "core:window:allow-start-dragging",
             "core:window:allow-internal-toggle-maximize",

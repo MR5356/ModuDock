@@ -67,12 +67,11 @@ fn history(platform: PlatformWebview, action: Action) -> anyhow::Result<History>
 
 #[tauri::command]
 pub async fn web_navigation(webview: Webview, action: Action) -> Result<History, String> {
-    let label = webview.label();
-    if !label.starts_with("web-") || label != webview.window().label() {
+    if !crate::web_toolbar::is_navigation_bar(&webview) {
         return Err("此窗口无法控制网页".into());
     }
     let guest = webview
-        .get_webview(&format!("site-{label}"))
+        .get_webview(webview.window().label())
         .ok_or("网页正在打开")?;
     if matches!(action, Action::Reload) {
         guest.reload().map_err(|e| e.to_string())?;
