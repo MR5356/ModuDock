@@ -11,6 +11,7 @@ import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 
 TARGETS = {
     "darwin-aarch64": ("arm64.app.tar.gz", "app"),
@@ -129,8 +130,11 @@ def publish(config, scratch):
     for name, (_, digest) in files.items():
         if assets[name]["digest"] != digest:
             raise ValueError(f"Uploaded digest differs for {name}")
+    # GitHub assigns temporary download URLs to assets while the release is a draft.
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+    download_base = f"{server}/{repo}/releases/download/{quote(tag, safe='')}"
     for platform, (name, bundle_type, signature) in offers.items():
-        entry = {"signature": signature, "url": assets[name]["browser_download_url"]}
+        entry = {"signature": signature, "url": f"{download_base}/{quote(name, safe='')}"}
         manifest["platforms"][platform] = entry
         manifest["platforms"][f"{platform}-{bundle_type}"] = entry
 
