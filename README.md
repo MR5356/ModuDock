@@ -12,9 +12,9 @@ Open [GitHub Releases](https://github.com/MR5356/ModuDock/releases), choose the 
 
 | System | Apple Silicon / ARM64 | Intel / AMD64 | How to open it |
 | --- | --- | --- | --- |
-| macOS | `_arm64.dmg` | `_x64.dmg` | Open the disk image, then drag ModuDock into Applications. |
-| Windows | `_arm64-setup.exe` | `_x64-setup.exe` | Run the installer, then open ModuDock from the Start menu. |
-| Linux | `_arm64.AppImage` | `_amd64.AppImage` | Allow the file to run as a program in its properties, then open it. |
+| macOS | `_macOS_arm64.dmg` | `_macOS_x64.dmg` | Open the disk image, then drag ModuDock into Applications. |
+| Windows | `_Windows_arm64-setup.exe` | `_Windows_x64-setup.exe` | Run the installer, then open ModuDock from the Start menu. |
+| Linux | `_Linux_arm64.AppImage` | `_Linux_amd64.AppImage` | Allow the file to run as a program in its properties, then open it. |
 
 ## Use ModuDock
 

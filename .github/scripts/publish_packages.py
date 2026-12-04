@@ -14,12 +14,12 @@ from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 TARGETS = {
-    "darwin-aarch64": ("arm64.app.tar.gz", "app"),
-    "darwin-x86_64": ("x64.app.tar.gz", "app"),
-    "windows-aarch64": ("arm64-setup.exe", "nsis"),
-    "windows-x86_64": ("x64-setup.exe", "nsis"),
-    "linux-aarch64": ("arm64.AppImage", "appimage"),
-    "linux-x86_64": ("amd64.AppImage", "appimage"),
+    "darwin-aarch64": ("macOS_arm64.app.tar.gz", "app"),
+    "darwin-x86_64": ("macOS_x64.app.tar.gz", "app"),
+    "windows-aarch64": ("Windows_arm64-setup.exe", "nsis"),
+    "windows-x86_64": ("Windows_x64-setup.exe", "nsis"),
+    "linux-aarch64": ("Linux_arm64.AppImage", "appimage"),
+    "linux-x86_64": ("Linux_amd64.AppImage", "appimage"),
 }
 
 

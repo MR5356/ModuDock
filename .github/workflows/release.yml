@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: |
           bundle="src-tauri/target/$TARGET/release/bundle"
-          stem="packages/ModuDock_${RELEASE_VERSION}_$FILE_ARCH"
+          stem="packages/ModuDock_${RELEASE_VERSION}_${RUNNER_OS}_${FILE_ARCH}"
           mkdir packages
           case "$RUNNER_OS" in
             macOS)
