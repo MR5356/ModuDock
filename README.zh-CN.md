@@ -10,11 +10,11 @@ ModuDock 是一个桌面应用启动器。你可以从软件源或本地 ZIP 安
 
 前往 [GitHub Releases](https://github.com/MR5356/ModuDock/releases)，选择最新稳定版，展开 **Assets**，下载对应系统的文件。
 
-| 系统 | 下载文件 | 打开方式 |
-| --- | --- | --- |
-| macOS · Apple Silicon 或 Intel | 通用版 `.dmg` | 打开磁盘映像，把 ModuDock 拖入「应用程序」，再启动。 |
-| Windows · x64 | `.exe` 安装程序 | 运行安装程序，完成后从开始菜单打开 ModuDock。 |
-| Linux · x64 | `.AppImage` | 在文件属性中允许作为程序执行，再打开。 |
+| 系统 | Apple 芯片 / ARM64 | Intel / AMD64 | 打开方式 |
+| --- | --- | --- | --- |
+| macOS | `_arm64.dmg` | `_x64.dmg` | 打开磁盘映像，把 ModuDock 拖入「应用程序」。 |
+| Windows | `_arm64-setup.exe` | `_x64-setup.exe` | 运行安装程序，完成后从开始菜单打开。 |
+| Linux | `_arm64.AppImage` | `_amd64.AppImage` | 在文件属性中允许作为程序执行，再打开。 |
 
 ## 使用
 

@@ -10,11 +10,11 @@ ModuDock is a desktop launcher for independent apps. Install apps from a catalog
 
 Open [GitHub Releases](https://github.com/MR5356/ModuDock/releases), choose the latest stable release, and expand **Assets**.
 
-| System | Download | How to open it |
-| --- | --- | --- |
-| macOS · Apple Silicon or Intel | Universal `.dmg` | Open the disk image, drag ModuDock into Applications, then launch it. |
-| Windows · x64 | Setup `.exe` | Run the installer, then open ModuDock from the Start menu. |
-| Linux · x64 | `.AppImage` | Allow the file to run as a program in its properties, then open it. |
+| System | Apple Silicon / ARM64 | Intel / AMD64 | How to open it |
+| --- | --- | --- | --- |
+| macOS | `_arm64.dmg` | `_x64.dmg` | Open the disk image, then drag ModuDock into Applications. |
+| Windows | `_arm64-setup.exe` | `_x64-setup.exe` | Run the installer, then open ModuDock from the Start menu. |
+| Linux | `_arm64.AppImage` | `_amd64.AppImage` | Allow the file to run as a program in its properties, then open it. |
 
 ## Use ModuDock
 
