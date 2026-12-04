@@ -46,7 +46,7 @@ export function Settings({
       >
         <label htmlFor="catalog-source">软件源地址</label>
         <p className="muted" id="source-help">
-          填写软件源 JSON 索引地址。远程源使用 HTTPS，本机测试可使用 http://127.0.0.1。
+          填写软件源 JSON 索引的 HTTP 或 HTTPS 地址。
         </p>
         <TextInput
           className="catalog-source"

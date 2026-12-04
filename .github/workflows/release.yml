@@ -77,14 +77,31 @@ jobs:
         shell: bash
         env:
           BUNDLES: ${{ matrix.bundles }}
+          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
+          if [[ -n "$APPLE_CERTIFICATE$APPLE_CERTIFICATE_PASSWORD$APPLE_ID$APPLE_PASSWORD$APPLE_TEAM_ID" ]]; then
+            : "${APPLE_CERTIFICATE:?Missing Developer ID Application certificate}"
+            : "${APPLE_ID:?Missing notarization Apple ID}" "${APPLE_PASSWORD:?Missing app-specific password}" "${APPLE_TEAM_ID:?Missing Apple team ID}"
+            echo "CHECK_NOTARIZATION=true" >> "$GITHUB_ENV"
+          else
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+          fi
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const path = 'src-tauri/tauri.conf.json';
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
           config.version = process.env.RELEASE_VERSION;
+          if (process.platform === 'darwin') {
+            config.bundle.macOS ??= {};
+            if (process.env.APPLE_CERTIFICATE) delete config.bundle.macOS.signingIdentity;
+            else config.bundle.macOS.signingIdentity = '-';
+          }
           fs.writeFileSync(path, JSON.stringify(config, null, 2));
           JS
           npm run tauri -- build --target "$TARGET" --bundles "$BUNDLES"
@@ -103,7 +120,16 @@ jobs:
               arch="$FILE_ARCH"
               if [[ "$arch" == x64 ]]; then arch=x86_64; fi
               test "$(lipo -archs "$mount_path/ModuDock.app/Contents/MacOS/modudock")" = "$arch"
+              codesign --verify --deep --strict --verbose=2 "$mount_path/ModuDock.app"
+              if [[ "${CHECK_NOTARIZATION:-}" == true ]]; then
+                codesign -dv --verbose=4 "$mount_path/ModuDock.app" 2>&1 | grep 'Authority=Developer ID Application:'
+                xcrun stapler validate "$mount_path/ModuDock.app"
+                spctl --assess --type execute "$mount_path/ModuDock.app"
+              fi
               hdiutil detach "$mount_path"
+              mkdir "$RUNNER_TEMP/update-verify"
+              tar -xzf "$bundle"/macos/*.app.tar.gz -C "$RUNNER_TEMP/update-verify"
+              codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/update-verify/ModuDock.app"
               cp "$bundle"/macos/*.app.tar.gz "$stem.app.tar.gz"
               cp "$bundle"/macos/*.app.tar.gz.sig "$stem.app.tar.gz.sig"
               ;;

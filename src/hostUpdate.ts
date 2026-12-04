@@ -11,18 +11,21 @@ export function useHostUpdate() {
   const [release, setRelease] = useState<Release | null>(null);
   const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState<InstallEvent | null>(null);
-  const [error, setError] = useState('');
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [installError, setInstallError] = useState('');
   const active = useRef(false);
 
   const check = useCallback(async () => {
     if (!native || active.current) return;
     active.current = true;
     setChecking(true);
-    setError('');
+    setCheckFailed(false);
+    setInstallError('');
     try {
       setRelease(await invoke<Release>('check_host_update'));
-    } catch (err) {
-      setError(String(err));
+    } catch {
+      setRelease(null);
+      setCheckFailed(true);
     } finally {
       active.current = false;
       setChecking(false);
@@ -34,7 +37,7 @@ export function useHostUpdate() {
   async function install() {
     if (active.current || release?.status !== 'available' || !release.packaged) return;
     active.current = true;
-    setError('');
+    setInstallError('');
     setProgress({ phase: 'downloading', received: 0, total: null });
     let channel: Channel<InstallEvent> | undefined;
     try {
@@ -42,12 +45,12 @@ export function useHostUpdate() {
       await invoke('install_host_update', { version: release.version, progress: channel });
       // The native installer now owns the restart. Keep competing actions disabled until exit.
     } catch (err) {
-      setError(String(err));
+      setInstallError(String(err));
       setProgress(null);
       active.current = false;
     } finally {
       if (channel) channel.onmessage = () => {};
     }
   }
-  return { release, checking, progress, error, check, install };
+  return { release, checking, progress, checkFailed, installError, check, install };
 }

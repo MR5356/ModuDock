@@ -1,6 +1,6 @@
 [package]
 name = "modudock"
-version = "1.0.0"
+version = "1.0.1"
 license = "MIT"
 edition = "2024"
 rust-version = "1.90"
@@ -22,16 +22,15 @@ zip = { version = "4.6", default-features = false, features = ["deflate"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2.14.1"
-tauri = { version = "~2.12.0", features = [] }
+tauri = { version = "~2.12.0", features = ["unstable"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 plist = "1"
-
-[target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62", features = ["Win32_Graphics_Dwm"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["WKWebView", "WKNavigation"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
+webkit2gtk = "2"
 
 [features]
 default = []

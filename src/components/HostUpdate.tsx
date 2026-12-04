@@ -11,13 +11,14 @@ export function HostUpdate({ update, workspaceBusy }: {
   update: ReturnType<typeof useHostUpdate>;
   workspaceBusy: boolean;
 }) {
-  const { release, checking, progress, error, check, install } = update;
+  const { release, checking, progress, checkFailed, installError, check, install } = update;
   const available = release?.status === 'available';
   const notes = release && release.status !== 'unpublished' ? release.notes?.trim() : '';
   const [linkError, setLinkError] = useState('');
   let status = '主程序';
   if (!native) status = '请在桌面客户端检查更新';
   else if (checking) status = '正在检查主程序更新…';
+  else if (checkFailed) status = '检查失败';
   else if (available) status = '可更新至 v' + release.version;
   else if (release?.status === 'current') status = '已是最新版本';
   else if (release?.status === 'unpublished') status = '尚未发布正式版本';
@@ -44,7 +45,7 @@ export function HostUpdate({ update, workspaceBusy }: {
         </div>
       </div>
       {available && !release.packaged && <p className="muted">开发模式可查看更新，安装版可下载并重启。</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {installError && <p className="error" role="alert">{installError}</p>}
       {(notes || available) && (
         <details className="release-notes" key={available ? release.version : hostVersion} open={available}>
           <summary>更新日志</summary>

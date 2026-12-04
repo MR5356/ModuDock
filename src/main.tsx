@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { WebAppShell } from './components/WebAppShell';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const shell = window.moduDockWebShell;
+createRoot(document.getElementById('root')!).render(shell ? <WebAppShell {...shell} /> : <App />);

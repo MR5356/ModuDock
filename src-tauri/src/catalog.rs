@@ -62,14 +62,12 @@ struct Catalog {
 
 fn source_url(raw: &str) -> Result<Url> {
     let url = Url::parse(raw).context("请输入完整的软件源或下载地址")?;
-    let local_http =
-        url.scheme() == "http" && matches!(url.host_str(), Some("127.0.0.1" | "[::1]"));
     ensure!(
         url.has_host()
             && url.username().is_empty()
             && url.password().is_none()
-            && (url.scheme() == "https" || local_http),
-        "请使用 HTTPS，或使用本机 127.0.0.1、[::1] 的 HTTP 地址"
+            && matches!(url.scheme(), "http" | "https"),
+        "请输入不含账号密码的 HTTP 或 HTTPS 地址"
     );
     Ok(url)
 }
@@ -78,7 +76,7 @@ fn resource_url(raw: &str, source: &Url) -> Result<Url> {
     let url = source_url(raw)?;
     ensure!(
         url.scheme() == "https" || url.origin() == source.origin(),
-        "本地 HTTP 资源须与软件源使用同一地址和端口"
+        "HTTP 资源须与软件源使用同一主机和端口"
     );
     Ok(url)
 }
@@ -98,7 +96,26 @@ fn fetch(url: Url, timeout: u64) -> Result<Response> {
         .timeout(Duration::from_secs(timeout))
         .user_agent(concat!("ModuDock/", env!("CARGO_PKG_VERSION")));
     let client = if url.scheme() == "http" {
-        client.no_proxy().redirect(Policy::none())
+        let origin = url.origin();
+        let direct = matches!(url.host_str(), Some("127.0.0.1" | "[::1]" | "localhost"));
+        let client = if direct { client.no_proxy() } else { client };
+        client.redirect(Policy::custom(move |attempt| {
+            let next = attempt.url();
+            if attempt.previous().len() >= 10 {
+                attempt.error("软件源重定向次数过多")
+            } else if source_url(next.as_str()).is_ok()
+                && (next.scheme() == "https"
+                    || next.origin() == origin
+                        && attempt
+                            .previous()
+                            .last()
+                            .is_some_and(|last| last.scheme() == "http"))
+            {
+                attempt.follow()
+            } else {
+                attempt.stop()
+            }
+        }))
     } else {
         client.https_only(true)
     };
@@ -190,6 +207,20 @@ pub fn download(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn remote_http_catalog_and_same_origin_resources() {
+        let url = source_url("http://catalog.example:8080/feed.json").unwrap();
+        assert!(resource_url("http://catalog.example:8080/app.zip", &url).is_ok());
+        assert!(resource_url("http://cdn.example/app.zip", &url).is_err());
+        assert!(resource_url("https://cdn.example/app.zip", &url).is_ok());
+        assert_eq!(
+            icon_url("app.png", &url).as_deref(),
+            Some("http://catalog.example:8080/app.png")
+        );
+        assert!(source_url("ftp://catalog.example/feed.json").is_err());
+        assert!(source_url("http://user:pw@catalog.example/feed.json").is_err());
+    }
 
     #[test]
     fn icons_resolve_relative_to_catalog_and_allow_only_supported_urls() {

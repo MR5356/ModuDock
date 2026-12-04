@@ -2196,11 +2196,12 @@ dependencies = [
 
 [[package]]
 name = "modudock"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
  "gtk",
+ "objc2-web-kit",
  "plist",
  "reqwest 0.12.28",
  "semver",
@@ -2213,7 +2214,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-updater",
  "tempfile",
- "windows",
+ "webkit2gtk",
  "zip 4.6.1",
 ]
 

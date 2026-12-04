@@ -49,6 +49,7 @@ const empty: Workspace = {
 };
 declare global {
   interface Window {
+    moduDockWebShell?: { name: string; mac: boolean; resizable: boolean; toolbarHeight: number };
     moduDockHost?: { version: string; overlay: boolean };
   }
 }
@@ -74,7 +75,7 @@ export function useWorkspace() {
   const [installation, setInstallation] = useState<Installation | null>(null);
   const [notice, setNotice] = useState({ text: '', error: false });
   const inFlight = useRef(false);
-  const run = useCallback(async (action: Action, pending = '', success = '') => {
+  const run = useCallback(async (action: Action, pending = '', success = '', failure?: string) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -93,7 +94,7 @@ export function useWorkspace() {
       setNotice({ text: action.type === 'import' && !data.changedId ? '' : success, error: false });
       return data;
     } catch (error) {
-      setNotice({ text: String(error instanceof Error ? error.message : error), error: true });
+      setNotice({ text: failure ?? String(error instanceof Error ? error.message : error), error: true });
     } finally {
       if (progress) {
         progress.onmessage = () => {};

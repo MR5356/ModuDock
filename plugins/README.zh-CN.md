@@ -56,9 +56,9 @@ shasum -a 256 ../vovis-macos-aarch64.zip
 
 ## 发布软件源
 
-在 HTTPS 站点发布一个静态 JSON 文件，用户在「设置 → 软件源地址」填入它的完整地址，例如 `https://example.org/catalog.json`。一个新建的空软件源可以直接使用 `{"schemaVersion":1,"apps":[]}`。
+在 HTTP 或 HTTPS 站点发布一个静态 JSON 文件，用户在「设置 → 软件源地址」填入它的完整地址，例如 `https://example.org/catalog.json`。一个新建的空软件源可以直接使用 `{"schemaVersion":1,"apps":[]}`。
 
-本机测试也支持 `http://127.0.0.1` 或 `http://[::1]`，可指定端口。本地 HTTP 下载使用与索引相同的主机和端口，直接返回 ZIP 文件。远程下载使用 HTTPS。
+HTTP 软件源可以部署在本机、局域网或远程服务器。HTTP 下载地址须与 HTTP 索引使用相同的主机和端口，HTTPS 下载地址可使用其他站点。
 
 每个应用 ID 在索引中只出现一次，`version` 是该应用要分发的 SemVer 版本。原生应用用 `artifacts` 按平台列出 ZIP 下载地址及其 SHA-256。`description`、`categories` 和 `notes` 可选。工作台按已安装应用的 `categories` 数组生成分类，刷新软件源会同步已安装应用的分类。旧版单值 `category` 仍可读取。用空数组可以清除已有分类。下面的域名和摘要是格式示例，发布时用实际地址和上一步计算的 SHA-256 替换。
 
@@ -107,7 +107,7 @@ shasum -a 256 ../vovis-macos-aarch64.zip
 }
 ```
 
-原生应用和 Web 应用都可以在软件源条目顶层填写可选的 `icon`。支持 HTTPS 图片地址或相对软件源的路径，例如 `icons/vovis.png`。本机 HTTP 软件源也可以使用同一主机和端口提供图标。建议使用 PNG。已安装的原生应用优先展示包内图标，缺少图片或加载失败时显示应用名首字。
+原生应用和 Web 应用都可以在软件源条目顶层填写可选的 `icon`。支持 HTTPS 图片地址或相对软件源的路径，例如 `icons/vovis.png`。HTTP 软件源也可以使用同一主机和端口提供图标。建议使用 PNG。已安装的原生应用优先展示包内图标，缺少图片或加载失败时显示应用名首字。
 
 每个条目在 `web` 和 `artifacts` 中选择一项。安装 Web 应用时，ModuDock 将网址和窗口配置保存在本机。点击「打开」才加载在线页面，再次打开同一应用会切回已有窗口。
 

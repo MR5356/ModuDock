@@ -56,7 +56,7 @@ Users can import the ZIP or extract it and launch the app independently. Apply t
 
 ## Catalog
 
-Publish a static JSON index on HTTPS. Users can paste its full URL into the catalog field in Settings. An empty catalog is `{"schemaVersion":1,"apps":[]}`. For local testing, HTTP on `127.0.0.1` or `[::1]` is supported when the archive shares the index host and port.
+Publish a static JSON index over HTTP or HTTPS. Users can paste its full URL into the catalog field in Settings. An empty catalog is `{"schemaVersion":1,"apps":[]}`. HTTP archives must share the HTTP index’s host and port. HTTPS archives may use another host.
 
 List each app ID once. For a native app, under `artifacts`, give each supported target its ZIP URL and SHA-256 digest. Description, categories and notes are optional. The workbench groups installed apps by the names in the `categories` array. Refreshing the catalog applies category changes to installed apps. Older entries with a single `category` still work. An empty array clears the installed classifications. Replace the example URL and digest below with the values for your release.
 
@@ -101,7 +101,7 @@ Add this entry to the catalog’s `apps` array. It works across all supported de
 }
 ```
 
-Both native and web entries can set an optional top-level `icon`. Use an HTTPS image URL or a path such as `icons/vovis.png` relative to the catalog. A local HTTP catalog can serve icons on the same host and port. PNG is recommended. Installed native apps prefer their packaged icon. If an image is missing or cannot be displayed, the workbench uses the first character of the app name.
+Both native and web entries can set an optional top-level `icon`. Use an HTTPS image URL or a path such as `icons/vovis.png` relative to the catalog. An HTTP catalog can serve icons on the same host and port. PNG is recommended. Installed native apps prefer their packaged icon. If an image is missing or cannot be displayed, the workbench uses the first character of the app name.
 
 Each entry declares exactly one of `web` or `artifacts`. Installing a web app saves the URL and window settings locally. Opening it loads the live site in a ModuDock window. Opening it again brings the same window forward.
 

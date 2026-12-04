@@ -4,6 +4,7 @@ mod catalog;
 mod host_update;
 mod package;
 mod web_app;
+mod web_navigation;
 mod window;
 mod workspace;
 
@@ -15,6 +16,7 @@ fn main() {
         .manage(host_update::PendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
             workspace::workspace_command,
+            web_navigation::web_navigation,
             host_update::check_host_update,
             host_update::install_host_update,
         ])

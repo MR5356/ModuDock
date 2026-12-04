@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAppearance } from './appearance';
 import { hostVersion, matches, useWorkspace, type AppInfo } from './workspace';
 import { Button, Dialog, Empty, Icon, Logo, TextInput, Tile } from './components/Controls';
+import { WindowControls } from './components/WindowControls';
 import { AppManager } from './components/AppManager';
 import { Workbench } from './components/Workbench';
 import { AppDetail } from './components/AppDetail';
@@ -186,6 +187,7 @@ export default function App() {
               <Icon name="palette" />
               <span>主题</span>
             </button>
+            {window.moduDockHost?.overlay === false && <WindowControls />}
           </div>
         </div>
         <nav className="rail glass" aria-label="主导航">
@@ -232,7 +234,7 @@ export default function App() {
             installation={installation}
             updates={page === 'updates'}
             busy={busy}
-            onSync={() => run({ type: 'refresh' }, '正在检查软件源…', '软件源已同步')}
+            onSync={() => run({ type: 'refresh' }, '正在检查软件源…', '软件源已同步', page === 'updates' ? '检查失败' : undefined)}
             onImport={importPackage}
             onSettings={() => setPanel('settings')}
             onDetails={details}
