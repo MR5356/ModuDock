@@ -172,6 +172,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y minisign p7zip-full
-          git fetch --no-tags origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
-          git show "$RELEASE_TAG:src-tauri/tauri.conf.json" > "$RUNNER_TEMP/tagged-config.json"
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
+          git show "FETCH_HEAD:src-tauri/tauri.conf.json" > "$RUNNER_TEMP/tagged-config.json"
           python3 .github/scripts/publish_packages.py "$RUNNER_TEMP/tagged-config.json"
